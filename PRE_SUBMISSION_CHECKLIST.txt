@@ -1,0 +1,221 @@
+===============================================================
+   HNG STAGE 2 DEVOPS - PRE-SUBMISSION CHECKLIST
+===============================================================
+
+IMPORTANT: Read the SUBMISSION_GUIDE.md for detailed instructions!
+
+===============================================================
+STEP 1: TEST YOUR DEPLOYMENT LOCALLY
+===============================================================
+
+[ ] Pull Docker images:
+    docker pull ghcr.io/hngprojects/hng_task_2_devops/hng_task_2_devops:latest
+
+[ ] Start services:
+    docker-compose up -d
+
+[ ] Wait 10-15 seconds for services to be healthy
+
+[ ] Test with PowerShell script:
+    .\quick-test.ps1
+    
+    OR manually test:
+    
+[ ] Test Nginx endpoint:
+    curl.exe -i http://localhost:8080/version
+    → Should return 200 with X-App-Pool: blue
+
+[ ] Test direct Blue:
+    curl.exe -i http://localhost:8081/version
+    → Should return 200 with X-App-Pool: blue
+
+[ ] Test direct Green:
+    curl.exe -i http://localhost:8082/version
+    → Should return 200 with X-App-Pool: green
+
+[ ] Trigger chaos:
+    curl.exe -X POST "http://localhost:8081/chaos/start?mode=error"
+
+[ ] Verify failover:
+    curl.exe -i http://localhost:8080/version
+    → Should return 200 with X-App-Pool: green (NOT blue!)
+
+[ ] Test 10 requests (all should be 200):
+    for ($i=1; $i -le 10; $i++) {
+        curl.exe -s -o $null -w "%{http_code}" http://localhost:8080/version
+    }
+
+[ ] Stop chaos:
+    curl.exe -X POST "http://localhost:8081/chaos/stop"
+
+[ ] Stop services:
+    docker-compose down
+
+===============================================================
+STEP 2: PREPARE PART B GOOGLE DOC
+===============================================================
+
+[ ] Go to docs.google.com
+
+[ ] Create new document
+
+[ ] Copy content from PART_B_RESEARCH.md
+
+[ ] Paste into Google Doc
+
+[ ] Add your name at the top
+
+[ ] Format properly (headings, code blocks, etc.)
+
+[ ] Click "Share" button (top right)
+
+[ ] Change to "Anyone with the link can VIEW"
+
+[ ] Copy the link
+
+[ ] Test link in INCOGNITO/PRIVATE window to verify access!
+
+[ ] Save the link - you'll need it for submission!
+
+===============================================================
+STEP 3: CREATE GITHUB REPOSITORY
+===============================================================
+
+[ ] Go to github.com
+
+[ ] Click "New repository"
+
+[ ] Name: hng13-stage2-devops (or your choice)
+
+[ ] Description: "HNG Stage 2 DevOps Challenge"
+
+[ ] Make it PUBLIC (not private!)
+
+[ ] Don't initialize with README
+
+[ ] Click "Create repository"
+
+[ ] Copy the repository URL (https://github.com/USERNAME/REPO)
+
+===============================================================
+STEP 4: PUSH TO GITHUB
+===============================================================
+
+[ ] Verify git status:
+    git status
+    → Should show "nothing to commit, working tree clean"
+
+[ ] Add GitHub remote (replace with YOUR details):
+    git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPO.git
+
+[ ] Push to GitHub:
+    git branch -M main
+    git push -u origin main
+
+[ ] If authentication fails:
+    - Generate Personal Access Token at:
+      https://github.com/settings/tokens
+    - Use token as password (not your GitHub password)
+
+[ ] Verify on GitHub:
+    - Visit https://github.com/YOUR_USERNAME/YOUR_REPO
+    - Check all files are there
+    - README.md should display correctly
+    - .env file should NOT be there (check!)
+
+===============================================================
+STEP 5: GATHER SUBMISSION INFORMATION
+===============================================================
+
+[ ] Full Name: _______________________________
+
+[ ] Slack Display Name: _______________________________
+
+[ ] IP Address (get from whatismyipaddress.com):
+    _______________________________
+
+[ ] GitHub Repo URL:
+    https://github.com/_____________/_______________
+
+[ ] Google Doc Link (Part B):
+    https://docs.google.com/document/d/______________
+
+===============================================================
+STEP 6: FINAL VERIFICATION
+===============================================================
+
+LOCAL TESTING:
+[ ] docker-compose up -d works
+[ ] All containers are healthy
+[ ] Blue is active by default
+[ ] Chaos triggers failover to Green
+[ ] Zero failed requests during chaos
+[ ] Headers show correct pool and release ID
+
+GITHUB:
+[ ] Repository is PUBLIC
+[ ] All required files committed
+[ ] .env NOT committed (check!)
+[ ] README displays correctly
+[ ] URL format: https://github.com/username/repo
+
+GOOGLE DOC:
+[ ] Document is complete
+[ ] Link sharing: "Anyone with link can VIEW"
+[ ] Tested in incognito browser
+[ ] Full shareable link (not shortened)
+
+SUBMISSION INFO:
+[ ] All information ready
+[ ] GitHub URL correct format
+[ ] Google Doc URL accessible
+[ ] Only 1 attempt - double check everything!
+
+===============================================================
+STEP 7: SUBMIT ON SLACK
+===============================================================
+
+[ ] Open HNG Slack workspace
+
+[ ] Go to #stage-2-devops channel
+
+[ ] Type command: /stage-two-devops
+
+[ ] Fill in form:
+    - Full Name
+    - Slack Display Name
+    - IP Address
+    - GitHub Repo URL
+    - Google Doc Link
+
+[ ] DOUBLE CHECK EVERYTHING!
+
+[ ] Click Submit
+
+[ ] YOU'RE DONE! 🎉
+
+===============================================================
+IMPORTANT REMINDERS
+===============================================================
+
+⚠️  Only 1 attempt allowed!
+⚠️  Deadline: 11:59 PM GMT, October 29, 2025
+⚠️  No late submissions accepted
+⚠️  Make sure Google Doc is accessible (test in incognito!)
+⚠️  Make sure GitHub repo is PUBLIC
+⚠️  Make sure .env file is NOT committed
+
+===============================================================
+TROUBLESHOOTING
+===============================================================
+
+If something doesn't work, check:
+- SUBMISSION_GUIDE.md (detailed instructions)
+- README.md (technical documentation)
+- SETUP.md (quick setup guide)
+- DECISION.md (technical explanations)
+
+Good luck! You got this! 🚀
+
+===============================================================
+
