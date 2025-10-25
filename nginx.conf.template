@@ -1,0 +1,56 @@
+events {
+    worker_connections 1024;
+}
+
+http {
+    # Logging
+    access_log /var/log/nginx/access.log;
+    error_log /var/log/nginx/error.log warn;
+
+    # Main upstream with Blue as primary and Green as backup
+    # When ACTIVE_POOL changes, this template gets regenerated
+    upstream app_backend {
+        server app_blue:${APP_PORT} max_fails=1 fail_timeout=3s;
+        server app_green:${APP_PORT} max_fails=1 fail_timeout=3s backup;
+    }
+
+    server {
+        listen 80;
+        server_name localhost;
+
+        # Proxy settings for fast failover
+        proxy_connect_timeout 2s;
+        proxy_send_timeout 3s;
+        proxy_read_timeout 3s;
+        
+        # Retry on errors, timeouts, and 5xx responses
+        proxy_next_upstream error timeout http_500 http_502 http_503 http_504;
+        proxy_next_upstream_tries 2;
+        proxy_next_upstream_timeout 5s;
+
+        # Preserve upstream headers - don't hide them, let them pass through
+        # Nginx will automatically forward X-App-Pool and X-Release-Id from upstream
+
+        location / {
+            proxy_pass http://app_backend;
+            proxy_http_version 1.1;
+            
+            # Standard proxy headers
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            
+            # Disable buffering for faster response
+            proxy_buffering off;
+        }
+
+        # Health check endpoint
+        location /nginx-health {
+            access_log off;
+            return 200 "healthy\n";
+            add_header Content-Type text/plain;
+        }
+    }
+}
+
